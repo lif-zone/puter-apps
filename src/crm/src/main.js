@@ -59,7 +59,7 @@ async function start() {
  * in dev: a worker in front of the dev server serves yesterday's modules.
  */
 function registerWorker() {
-  if (import.meta.env?.DEV) return;
+  if (globalThis.$lif || import.meta.env?.DEV) return;
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

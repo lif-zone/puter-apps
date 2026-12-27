@@ -1,0 +1,8 @@
+{
+  "name": "puter-apps",
+  "private": true,
+  "type": "module",
+  "lif": {
+    "webapp": "./lif/main.js"
+  }
+}

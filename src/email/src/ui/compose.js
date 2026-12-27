@@ -121,6 +121,7 @@ export const closeComposers = () => {
 };
 
 const deliver = async (message) => {
+  if (!puter.APIOrigin) return { ok: false, message: 'Sending mail requires a Puter mail server. Your draft stays local.' };
   const response = await fetch(`${puter.APIOrigin}/email/send`, {
     method: 'POST',
     headers: {

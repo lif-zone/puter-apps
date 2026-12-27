@@ -1,4 +1,4 @@
-import brandIconUrl from '../../icon.png';
+import brandIconUrl from '../../icon.png?url';
 import { commandIcon } from './command-icons.js';
 import {
   createElement, UsersRound,

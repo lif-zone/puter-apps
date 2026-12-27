@@ -4,7 +4,8 @@ import { h } from '../lib/dom.js';
 import { openDialog } from '../ui/dialog.js';
 import { appIcon } from '../ui/icons.js';
 import { REPO_URL } from '../ui/toolbar.js';
-import { version } from '../../package.json';
+import pkg from '../../package.json';
+const { version } = pkg;
 
 export async function openAbout() {
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);

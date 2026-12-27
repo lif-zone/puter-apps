@@ -33,8 +33,10 @@ import dotnetLicenseUrl from '../vendor/DOTNET-LICENSE.txt?url&no-inline';
 import unicodeLicenseUrl from '../vendor/UNICODE-LICENSE.txt?url&no-inline';
 import xmldomLicenseUrl from '../vendor/XMLDOM-LICENSE.txt?url&no-inline';
 import scowlLicenseUrl from '../vendor/SCOWL-LICENSE.txt?url&no-inline';
-import { version as APP_VERSION } from '../../package.json';
+import pkg from '../../package.json';
 import { t } from '../i18n/index.js';
+
+const APP_VERSION = pkg.version;
 
 /**
  * `onOptions` opens File ▸ Options from the editor, which knows the workbook; elsewhere the options open on their own.

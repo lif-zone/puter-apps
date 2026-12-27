@@ -2,7 +2,6 @@
 // effect chains). Rendering runs in a Worker with the same mix core and WASM
 // effects as playback, so what you hear is what you get.
 
-import OfflineWorker from './offline-worker.js?worker';
 import { CHUNK } from './mixcore.js';
 import { dspModule } from '../audio/dsp.js';
 import { sourceKey } from './engine.js';
@@ -14,7 +13,7 @@ const cancelled = () => Object.assign(new Error('Cancelled'), { name: 'AbortErro
 
 function getWorker() {
   if (worker) return worker;
-  const w = worker = new OfflineWorker();
+  const w = worker = new Worker(new URL('./offline-worker.js', import.meta.url), { type: 'module' });
   w.onmessage = (e) => {
     if (worker !== w) return;
     const m = e.data;

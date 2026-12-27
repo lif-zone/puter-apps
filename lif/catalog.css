@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; font: 15px system-ui, sans-serif; }
+body { max-width: 1050px; margin: 5vh auto; padding: 0 5vw; }
+h1 { font-size: 32px; letter-spacing: -.04em; }
+input { font: inherit; padding: 10px 16px; border: 1px solid #8886; border-radius: 10px; width: min(100%, 360px); }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin: 24px 0; }
+a { color: inherit; text-align: center; text-decoration: none; padding: 16px 4px; border-radius: 12px; }
+a:hover, a:focus-visible { background: #8882; }
+img { display: block; margin: 0 auto 10px; width: 64px; height: 64px; }

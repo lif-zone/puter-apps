@@ -17,6 +17,25 @@ The Everything Project is an effort to rebuild and open-source the world’s sof
 
 ## Getting started
 
+### Run on LIF
+
+To run the dashboard and apps from sibling checkouts of `lif-zone/puter`, `lif-zone/puter-apps` and `lif-zone/lif-kernel`, start the server from the Puter checkout.
+
+```sh
+cd ~/puter
+node ~/lif-kernel/web/serve.js --map /puter-apps "$HOME/puter-apps"
+```
+
+Open [Apps](http://localhost:3000/?apps=local), [Contacts](http://localhost:3000/?apps=local&app=contacts) or [Solitaire](http://localhost:3000/?apps=local&app=solitaire). This uses the local kernel with support for Vite environment values, app-supplied globs and raw text imports. External npm packages may need network access.
+
+For the standalone catalog, run the same server from this checkout without the map. That mode loads the storage adapter from `lif-zone/puter` on GitHub. The deployed catalog URL is [Puter Apps on LIF](https://lif.net/?webapp=github:lif-zone/puter-apps) once both forks and the updated kernel are published.
+
+The launcher reads each app's HTML and imports its original entry with LIF. Assets is omitted because its source entry is missing. The catalog shows available entry points, including experimental apps. It does not guarantee every app or feature works. The adapter supplies a local profile, app-specific KV storage and files under `/local/AppData/<id>`. Data stays in this browser. Apps share an origin, so these folders are not a security boundary. Cloud sync, collaboration, AI, mail delivery and server workers require services outside this port.
+
+Run `node lif/apps.test.js` to check the catalog, file lists and per-app storage paths.
+
+### Run individual apps with Vite
+
 Requires Node.js 22.12 or newer.
 
 ```sh

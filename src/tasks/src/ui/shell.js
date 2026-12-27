@@ -1,6 +1,6 @@
 import { el, clear } from '../lib/dom.js';
 import { icon } from './icons.js';
-import iconUrl from '../assets/icon-192.png';
+import iconUrl from '../assets/icon-192.png?url';
 import { toast } from './toast.js';
 import { applyTheme } from './theme.js';
 import { openModal, confirmDialog, closeAllModals } from './modal.js';

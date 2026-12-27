@@ -222,7 +222,7 @@ function setupOfflineBanner() {
    worker would serve stale caches over the dev server. */
 const isDevHost = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname)
   || location.hostname.endsWith('.localhost');
-if ('serviceWorker' in navigator && !isDevHost) {
+if (!globalThis.$lif && 'serviceWorker' in navigator && !isDevHost) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });

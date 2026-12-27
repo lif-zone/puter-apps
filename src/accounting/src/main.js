@@ -359,7 +359,7 @@ async function openBooks(kv, { offline = false } = {}) {
 
 // The installed app opens without a connection: the shell comes from the
 // service worker's cache and the books from IndexedDB.
-if (!import.meta.env.DEV && 'serviceWorker' in navigator) {
+if (!globalThis.$lif && !import.meta.env.DEV && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
 

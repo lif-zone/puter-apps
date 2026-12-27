@@ -1,7 +1,6 @@
 // Main-thread export API. Encoding runs in a dedicated worker per export
 // (src/export/export-worker.js); cancelling terminates it immediately.
 
-import ExportWorker from './export-worker.js?worker';
 import { dspModule, resampleSettings } from '../audio/dsp.js';
 import { conformOptions, emptyExportError, exportMarkers, outputFrames } from './formats.js';
 import { UserError } from '../lib/errors.js';
@@ -24,7 +23,7 @@ export async function exportAudio(source, options, { onProgress, signal } = {}) 
   const markers = exportMarkers(source.markers || [], start, end, sampleRate, opts.sampleRate);
   const module = await dspModule().catch(() => null);
   if (signal?.aborted) throw cancelledError();
-  const worker = new ExportWorker();
+  const worker = new Worker(new URL('./export-worker.js', import.meta.url), { type: 'module' });
   return new Promise((resolve, reject) => {
     const finish = (fn, value) => {
       worker.terminate();

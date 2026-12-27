@@ -1,0 +1,30 @@
+// Names shared by the English and Simplified Chinese message catalogs.
+export default `
+accessibilityCheck accessibilityPane advancedFilter aiagent aiattach aiattachments aidialog aipanel
+aitools alttext analysisTools app appOptions appmenu apps arrange arrangeRibbon autoOutline
+autocomplete autocorrect autofillOptions automate axisTickValues borderDraft borderPicker cellPicture
+cellstyles cellstylesUi changesPane chartActions chartDesign chartFormatPane chartRibbon
+chartSelectData chartSubtypes chartTypeDialog chartdialog charts chartsvg chartsvgSpecial clipboard
+coauthor codeEditor collabApi collabClient collabSession colorpicker colstats commandCatalog comments
+common condformat condformatQuick conditionalGroups consolidatedialog contextmenu copysheet
+coreAdvancedFilter coreAnalysisTools coreComments coreCondformat coreDataForm coreForecastSheet coreInk
+coreScrollControl coreSmartart coreSolver coreSpelling coreTemplates coreThemeEffects coreTimeline
+coreValidation createnames customCellStyles customViews customViewsDialog dataform datatable datepicker
+dedupedialog doc dom editlinks editor equation equationView errhelp errorBars errorChecking
+errorSmarttag evaluatedialog externalWorkbookSheetCopy fillacross findbar findresults forecastSheet
+format formatcells formulaCategories formulaHints formulaParser formulaPrint formulaTokenizer
+formulabar gate getData goalseek grid home i18n importdialog ink insertdeletedialog insertfunction
+insertslicers inserttimeline io keymap languagePane listpicker mail markdown mentionNotify
+mentionPicker menu menubar modal movesheet names namesFromSelection nativeIcons nativePivotSheetCopy
+nativeSparkline numfmt numfmtdialog optionButton optionsDialog orientation outlineSettings pageLayout
+palette pasteSpecial pastespecialdialog picture pictureCrop pictureFormat pictureRibbon pictures pivot
+pivotRecommend pivotdialog print printPreview printdialog protect puter queries queriesPane queryEditor
+quickAccess quickAnalysis quickTotals recommendedPivots ribbon ribbonLayout scenarioManager scenarios
+scriptGallery scriptHost scriptRun scriptSandbox scripts scrollControl scrolldialog selectionPane
+sendMail seriesdialog session shapes share sheetGroup sheetPlacement sheettabs sheetviews shortcuts
+slicer slicerInsert slicerdialog smartart smartartGeometry smartartLayouts smartartPane solver
+sortdialog sparklinecreatedialog sparklinedialog spelling statusbar subtotal subtotaldialog
+symboldialog tableHeaderRow tabledialog tableresize tables templates textboxdialog textcolumnsdialog
+themeEffects themes thesaurus timeline toast toolbar trendline userMenu validation validationAlert
+versions watchwindow wordart workbook workbookTheme zoomdialog
+`.trim().split(/\s+/);

@@ -2,7 +2,6 @@
 // least busy worker; sessions stay on one worker. Sample buffers are
 // transferred, so callers pass copies they no longer need.
 
-import AnalysisWorker from './worker.js?worker';
 import { dspModule } from '../audio/dsp.js';
 
 let pool = null;
@@ -27,7 +26,7 @@ export class WorkerPool {
     if (!this.ready) {
       this.ready = dspModule().then((module) => {
         for (let i = this.workers.length; i < this.size; i++) {
-          const w = new AnalysisWorker();
+          const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
           w.busy = 0;
           w.onmessage = (e) => this.#onMessage(w, e.data);
           w.onerror = (e) => {

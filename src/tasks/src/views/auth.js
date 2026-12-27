@@ -1,6 +1,6 @@
 import { el } from '../lib/dom.js';
 import { icon } from '../ui/icons.js';
-import iconUrl from '../assets/icon-192.png';
+import iconUrl from '../assets/icon-192.png?url';
 
 /** Signed-out intro page: value proposition + Sign in. */
 export function authView({ onSignedIn }) {

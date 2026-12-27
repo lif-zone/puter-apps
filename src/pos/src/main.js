@@ -15,7 +15,7 @@ const appRoot = document.getElementById('app');
 // The shell must open with no network: a service worker keeps the built app
 // and a copy of the Puter SDK on disk. Registered after load so it never
 // competes with first paint; in dev, Vite's module server stays untouched.
-if (!import.meta.env.DEV && 'serviceWorker' in navigator) {
+if (!globalThis.$lif && !import.meta.env.DEV && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.error(err));
   });
