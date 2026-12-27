@@ -32,9 +32,12 @@ export function installPage(html, root) {
 }
 
 export async function launch(id, storage) {
+    let progress;
     try {
         const root = appRoot(id);
         document.title = apps.get(id) + ' · LIF';
+        const loader = globalThis.$lif ? await import('lif-kernel/load_progress') : null;
+        progress = loader?.load_progress_get?.();
         const icon = document.createElement('link');
         icon.rel = 'icon';
         icon.href = root + 'icon-128.png';
@@ -54,7 +57,11 @@ export async function launch(id, storage) {
         globalThis.$lif.env = { BASE_URL: root + 'public/', MODE: 'lif', DEV: false, PROD: false, SSR: false };
         const files = appFiles(id);
         if (files.length) globalThis.$lif.boot.filelist_set(root, files);
-        const entry = installPage(await response.text(), root);
+        const html = await response.text();
+        progress?.remove();
+        const entry = installPage(html, root);
+        progress = loader?.load_progress();
+        if (progress) progress.elm.style.top = '64px'; // Below the splash icon.
         if (id === 'spreadsheet') {
             await preloadSheetLocales(root, 'en');
             const { resolveLanguage } = await import(root + 'src/i18n/index.js');
@@ -62,6 +69,7 @@ export async function launch(id, storage) {
         }
         await import(entry);
     } catch (error) {
+        progress?.remove();
         console.error(error);
         const message = document.createElement('pre');
         message.style.cssText = 'padding:24px;white-space:pre-wrap;overflow-wrap:anywhere';
@@ -74,5 +82,7 @@ export async function launch(id, storage) {
         back.textContent = 'Back to Apps';
         message.append('\n\n', back);
         document.body.replaceChildren(message);
+    } finally {
+        progress?.remove();
     }
 }
