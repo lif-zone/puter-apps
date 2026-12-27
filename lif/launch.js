@@ -1,4 +1,4 @@
-import { appGlob } from './globs.js';
+import { appFiles } from './globs.js';
 import { apps, appRoot } from './catalog.js';
 import { localSDK } from './sdk.js';
 
@@ -49,7 +49,8 @@ export async function launch(id, storage) {
         window.puter = localSDK(id, services);
         // LIF owns the service worker. Do not start Vite dev tools or install a production PWA.
         globalThis.$lif.env = { BASE_URL: root + 'public/', MODE: 'lif', DEV: false, PROD: false, SSR: false };
-        globalThis.$lif.glob = await appGlob(id, root);
+        const files = appFiles(id);
+        if (files.length) globalThis.$lif.boot.filelist_set(root, files);
         const entry = installPage(await response.text(), root);
         await import(entry);
     } catch (error) {

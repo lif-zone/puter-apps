@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { apps, appLink, appRoot } from './catalog.js';
-import { appGlob } from './globs.js';
+import { appFiles } from './globs.js';
 import { localSDK } from './sdk.js';
-import names from './sheet-locales.js';
 
 const source = new URL('../src/', import.meta.url);
 
@@ -36,22 +35,24 @@ test('app links keep the local override and GitHub webapp and clear dashboard st
     }
 });
 
-test('Spreadsheet locale manifest matches both source directories', () => {
-    for (const lang of ['en', 'zh-Hans']) {
-        const directory = new URL('spreadsheet/src/locales/' + lang, source);
-        assert.deepEqual(names.map(name => name + '.json').sort(), readdirSync(directory).sort());
+test('registered glob paths exist in the corresponding app', () => {
+    for (const id of apps.keys()) {
+        for (const file of appFiles(id)) assert.ok(existsSync(new URL(id + '/' + file, source)), file);
     }
+    assert.deepEqual(appFiles('help-desk'), ['src/views/admin-rules.js']);
+    assert.deepEqual(appFiles('property-management'), ['src/views/compose.js']);
 });
 
-test('thumbnail and sample script lists cover upstream files', async () => {
-    for (const [id, path, pattern] of [
-        ['spreadsheet', 'src/ui/template-thumbnail.js', '../assets/template-thumbnails/*.svg'],
-        ['photo-studio', 'src/features/scripting/samples.ts', './samples/*.js'],
+test('glob lists cover both locales, thumbnails and sample scripts', () => {
+    for (const [id, directory] of [
+        ['spreadsheet', 'src/locales/en/'],
+        ['spreadsheet', 'src/locales/zh-Hans/'],
+        ['spreadsheet', 'src/assets/template-thumbnails/'],
+        ['photo-studio', 'src/features/scripting/samples/'],
     ]) {
-        const url = new URL(id + '/' + path, source);
-        const glob = await appGlob(id === 'spreadsheet' ? 'thumbnails' : id);
-        const files = Object.keys(glob.call({ url }, pattern)).map(p => p.split('/').pop());
-        assert.deepEqual(files.sort(), readdirSync(new URL(pattern.split('*')[0], url)).sort());
+        const files = appFiles(id).filter(file => file.startsWith(directory));
+        const names = readdirSync(new URL(id + '/' + directory, source));
+        assert.deepEqual(files.sort(), names.map(name => directory + name).sort());
     }
 });
 

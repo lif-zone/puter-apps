@@ -26,7 +26,7 @@ cd ~/puter
 node ~/lif-kernel/web/serve.js --map /puter-apps "$HOME/puter-apps"
 ```
 
-Open [Apps](http://localhost:3000/?apps=local), [Contacts](http://localhost:3000/?apps=local&app=contacts) or [Solitaire](http://localhost:3000/?apps=local&app=solitaire). This uses the local kernel with support for Vite environment values, app-supplied globs and raw text imports. External npm packages may need network access.
+Open [Apps](http://localhost:3000/?apps=local), [Contacts](http://localhost:3000/?apps=local&app=contacts) or [Solitaire](http://localhost:3000/?apps=local&app=solitaire). Use a kernel with `$lif.boot.filelist_set()` support. The launcher registers the paths in `lif/globs.js` before importing each app. Update these lists when adding or removing files matched by `import.meta.glob()`. External npm packages may need network access.
 
 For the standalone catalog, run the same server from this checkout without the map. That mode loads the storage adapter from `lif-zone/puter` on GitHub. The deployed catalog URL is [Puter Apps on LIF](https://lif.net/?webapp=github:lif-zone/puter-apps) once both forks and the updated kernel are published.
 
