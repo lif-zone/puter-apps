@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { apps, appLink, appRoot } from './catalog.js';
-import { appFiles } from './globs.js';
+import { appFiles, preloadSheetLocales } from './globs.js';
 import { localSDK } from './sdk.js';
 
 const source = new URL('../src/', import.meta.url);
@@ -54,6 +54,27 @@ test('glob lists cover both locales, thumbnails and sample scripts', () => {
         const names = readdirSync(new URL(id + '/' + directory, source));
         assert.deepEqual(files.sort(), names.map(name => directory + name).sort());
     }
+});
+
+test('spreadsheet preloads one language at a time with bounded parallel reads', async t => {
+    const root = appRoot('spreadsheet');
+    const reads = [];
+    let active = 0, peak = 0;
+    const boot = {
+        async require_cjs_async(from, url) {
+            reads.push(url);
+            peak = Math.max(peak, ++active);
+            await Promise.resolve();
+            active--;
+        },
+    };
+    t.after(() => { delete globalThis.$lif; });
+    globalThis.$lif = { boot };
+    await preloadSheetLocales(root, 'en');
+    const english = appFiles('spreadsheet').filter(file => file.startsWith('src/locales/en/'));
+    assert.deepEqual(reads.sort(), english.map(file => root + file).sort());
+    assert.ok(peak > 1 && peak <= 12);
+    assert.equal(active, 0);
 });
 
 test('apps using identical file and KV names keep their own data', async () => {

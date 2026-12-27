@@ -1,5 +1,17 @@
 import locales from './sheet-locales.js';
 
+function sheetLocaleFiles(lang) {
+    return locales.map(name => 'src/locales/' + lang + '/' + name + '.json');
+}
+
+// Fill the cache used by the synchronous eager glob without blocking the UI.
+export async function preloadSheetLocales(root, lang) {
+    const files = sheetLocaleFiles(lang).values();
+    await Promise.all(Array.from({ length: 12 }, async () => {
+        for (const file of files) await globalThis.$lif.boot.require_cjs_async(null, root + file);
+    }));
+}
+
 // Paths for import.meta.glob, relative to each application's root.
 export function appFiles(id) {
     switch (id) {
@@ -14,7 +26,7 @@ export function appFiles(id) {
             return [
                 ...['budget', 'calendar', 'expenses', 'gradebook', 'habits', 'invoice', 'loan', 'schedule', 'timeline', 'todo']
                     .map(name => 'src/assets/template-thumbnails/' + name + '.svg'),
-                ...['en', 'zh-Hans'].flatMap(lang => locales.map(name => 'src/locales/' + lang + '/' + name + '.json')),
+                ...['en', 'zh-Hans'].flatMap(sheetLocaleFiles),
             ];
         default:
             return [];

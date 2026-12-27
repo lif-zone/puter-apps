@@ -1,4 +1,4 @@
-import { appFiles } from './globs.js';
+import { appFiles, preloadSheetLocales } from './globs.js';
 import { apps, appRoot } from './catalog.js';
 import { localSDK } from './sdk.js';
 
@@ -21,7 +21,10 @@ export function installPage(html, root) {
     }
     for (const el of page.body.querySelectorAll('img[src], source[src]')) {
         const src = el.getAttribute('src');
-        if (!src.includes(':')) el.src = root + 'public/' + src.replace(/^\.?\//, '');
+        if (!src.includes(':')) {
+            const file = src.replace(/^\.?\//, '');
+            el.src = root + (file === 'icon.png' ? file : 'public/' + file);
+        }
     }
     for (const attr of page.body.attributes) document.body.setAttribute(attr.name, attr.value);
     document.body.replaceChildren(...page.body.childNodes);
@@ -52,6 +55,11 @@ export async function launch(id, storage) {
         const files = appFiles(id);
         if (files.length) globalThis.$lif.boot.filelist_set(root, files);
         const entry = installPage(await response.text(), root);
+        if (id === 'spreadsheet') {
+            await preloadSheetLocales(root, 'en');
+            const { resolveLanguage } = await import(root + 'src/i18n/index.js');
+            if (resolveLanguage() === 'zh-Hans') await preloadSheetLocales(root, 'zh-Hans');
+        }
         await import(entry);
     } catch (error) {
         console.error(error);
