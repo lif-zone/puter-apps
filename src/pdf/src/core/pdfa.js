@@ -1769,9 +1769,8 @@ function checkOptionalContent(doc, add) {
 // Conversion.
 
 /** Default asset loader: the PDF.js assets the editor serves beside the app. */
-async function defaultLoadAsset(path) {
-  const base = import.meta.env?.BASE_URL ?? './';
-  const response = await fetch(`${base}pdfjs/${path}`);
+async function defaultLoadAsset(path, base = `${import.meta.env?.BASE_URL ?? './'}pdfjs/`) {
+  const response = await fetch(base + path);
   if (!response.ok) throw new Error('Could not load a resource needed for PDF/A.');
   return new Uint8Array(await response.arrayBuffer());
 }
@@ -1786,7 +1785,7 @@ async function defaultLoadAsset(path) {
 export async function convertToPdfA(doc, options = {}) {
   const target = level({ part: options.part ?? 2, conformance: options.conformance ?? 'b' });
   const { part, conformance } = target;
-  const loadAsset = options.loadAsset ?? defaultLoadAsset;
+  const loadAsset = options.loadAsset ?? ((path) => defaultLoadAsset(path, options.assetBase));
   const context = doc.context;
   const catalog = doc.catalog;
   const fixedMap = new Map();

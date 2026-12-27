@@ -1,5 +1,4 @@
 import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'virtual:pdf-worker-url';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { loadPdfDocument, savePdf } from './core/version.js';
 import { findMatches, indexPageText, searchQuery } from './core/search.js';
@@ -173,7 +172,13 @@ import {
   MAX_IMAGE_SIZE,
   MAX_PAGES,
 } from './core/document.js';
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+// Vite emits the worker and copies PDF.js assets. LIF serves both from source.
+pdfjs.GlobalWorkerOptions.workerSrc = globalThis.$lif
+  ? import.meta.resolve('./pdf-worker.js')
+  : (await import('virtual:pdf-worker-url')).default;
+const pdfjsBase = globalThis.$lif
+  ? new URL(`/.lif/npm/pdfjs-dist@${pdfjs.version}/`, import.meta.url).href
+  : `${import.meta.env.BASE_URL}pdfjs/`;
 // Tools used now and then load on first use, keeping the editor itself quick to start.
 const loadRedaction = () => import('./core/redact.js');
 const loadSanitize = () => import('./core/sanitize.js');
@@ -206,11 +211,11 @@ const loadPdf = (bytes) =>
     worker: pdfWorker(),
     isEvalSupported: false,
     enableXfa: false,
-    cMapUrl: `${import.meta.env.BASE_URL}pdfjs/cmaps/`,
+    cMapUrl: `${pdfjsBase}cmaps/`,
     cMapPacked: true,
-    standardFontDataUrl: `${import.meta.env.BASE_URL}pdfjs/standard_fonts/`,
-    wasmUrl: `${import.meta.env.BASE_URL}pdfjs/wasm/`,
-    iccUrl: `${import.meta.env.BASE_URL}pdfjs/iccs/`,
+    standardFontDataUrl: `${pdfjsBase}standard_fonts/`,
+    wasmUrl: `${pdfjsBase}wasm/`,
+    iccUrl: `${pdfjsBase}iccs/`,
   });
 
 /** Publish a completed bitmap in one task, so clearing/resizing never reaches the screen. */
@@ -12993,7 +12998,7 @@ export function createEditor({
     pdfaClaim = { part, conformance };
     try {
       await mutate(async (doc) => {
-        result = await convertToPdfA(doc, { part, conformance });
+        result = await convertToPdfA(doc, { part, conformance, assetBase: pdfjsBase });
       }, null);
     } catch (error) {
       pdfaClaim = previous;
