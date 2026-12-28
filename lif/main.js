@@ -33,7 +33,9 @@ function showApps() {
     document.body.append(heading, search, grid);
 }
 
-const id = location.hostname.split('.')[0].split('--')[1] || new URLSearchParams(location.search).get('app');
+const id = globalThis.$lif?.boot?.pkg?.lif?.args?.app
+    || location.hostname.split('.')[0].split('--')[1]
+    || new URLSearchParams(location.search).get('app');
 if (!id) showApps();
 else {
     const { launch } = await import('./launch.js');

@@ -32,6 +32,12 @@ For the standalone catalog, run the same server from this checkout without the m
 
 For any LIF name registered to the dashboard or catalog, `NAME--APP` opens the app under that name. For example, the [Puter dashboard](https://puter.pub.site/) launches [Contacts](https://puter--contacts.pub.site/). Each app origin has its own browser storage. Local checkouts use `?app=<id>` and share storage within their origin.
 
+To open a single app on a dedicated domain, enter this JSON in the LIF wallet's website source field. Replace `pdf` with any catalog ID. The registered `lif.args.app` takes precedence over `NAME--APP` and `?app=`.
+
+```json
+{"webapp":{"lif":{"webapp":"github:lif-zone/puter-apps","args":{"app":"pdf"}}}}
+```
+
 The launcher reads each app's HTML and imports its original entry with LIF. Assets is omitted because its source entry is missing. The catalog shows available entry points, including experimental apps. It does not guarantee every app or feature works. The adapter supplies a local profile, app-specific KV storage and files under `/local/AppData/<id>`. Data stays in this browser. Cloud sync, collaboration, AI, mail delivery and server workers require services outside this port.
 
 Run `node lif/apps.test.js` to check the catalog, file lists and per-app storage paths.
