@@ -59,10 +59,26 @@ export function appRoot(id) {
     return root + 'src/' + id + '//';
 }
 
-export function appLink(id) {
-    if (!apps.has(id)) throw new Error('Unknown Puter app');
+function appUrl(id, source) {
     const url = new URL(location.href);
+    const [label, ...suffix] = url.hostname.split('.');
+    const [name] = label.split('--');
+    url.searchParams.delete('app');
     url.hash = '';
-    url.searchParams.set('app', id);
-    return url.href;
+    const local = new URL(source).pathname.startsWith('/.lif/local/');
+    if (!local && suffix.length && !url.searchParams.has('webapp') && !/^\d+$/.test(suffix.at(-1))) {
+        url.hostname = [id ? name + '--' + id : name, ...suffix].join('.');
+    } else if (id) {
+        url.searchParams.set('app', id);
+    }
+    return url;
+}
+
+export function catalogUrl() {
+    return appUrl(null, import.meta.url);
+}
+
+export function appLink(id, source = import.meta.url) {
+    if (!apps.has(id)) throw new Error('Unknown Puter app');
+    return appUrl(id, source).href;
 }

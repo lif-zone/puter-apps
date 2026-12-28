@@ -28,9 +28,11 @@ node ~/lif-kernel/web/serve.js --map /puter-apps "$HOME/puter-apps"
 
 Open [Apps](http://localhost:3000/?apps=local), [Contacts](http://localhost:3000/?apps=local&app=contacts) or [Solitaire](http://localhost:3000/?apps=local&app=solitaire). Use a kernel with `$lif.boot.filelist_set()` support. The launcher registers the paths in `lif/globs.js` before importing each app. Update these lists when adding or removing files matched by `import.meta.glob()`. External npm packages may need network access.
 
-For the standalone catalog, run the same server from this checkout without the map. That mode loads the storage adapter from `lif-zone/puter` on GitHub. The deployed catalog URL is [Puter Apps on LIF](https://lif.net/?webapp=github:lif-zone/puter-apps) once both forks and the updated kernel are published.
+For the standalone catalog, run the same server from this checkout without the map. That mode loads the storage adapter from `lif-zone/puter` on GitHub.
 
-The launcher reads each app's HTML and imports its original entry with LIF. Assets is omitted because its source entry is missing. The catalog shows available entry points, including experimental apps. It does not guarantee every app or feature works. The adapter supplies a local profile, app-specific KV storage and files under `/local/AppData/<id>`. Data stays in this browser. Apps share an origin, so these folders are not a security boundary. Cloud sync, collaboration, AI, mail delivery and server workers require services outside this port.
+For any LIF name registered to the dashboard or catalog, `NAME--APP` opens the app under that name. For example, the [Puter dashboard](https://puter.pub.site/) launches [Contacts](https://puter--contacts.pub.site/). Each app origin has its own browser storage. Local checkouts use `?app=<id>` and share storage within their origin.
+
+The launcher reads each app's HTML and imports its original entry with LIF. Assets is omitted because its source entry is missing. The catalog shows available entry points, including experimental apps. It does not guarantee every app or feature works. The adapter supplies a local profile, app-specific KV storage and files under `/local/AppData/<id>`. Data stays in this browser. Cloud sync, collaboration, AI, mail delivery and server workers require services outside this port.
 
 Run `node lif/apps.test.js` to check the catalog, file lists and per-app storage paths.
 

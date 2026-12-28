@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
-import { apps, appLink, appRoot } from './catalog.js';
+import { apps, appLink, appRoot, catalogUrl } from './catalog.js';
 import { appFiles, preloadSheetLocales } from './globs.js';
 import { localSDK } from './sdk.js';
 
@@ -23,16 +23,42 @@ test('every launchable checkout has a tile, icon and module entry', () => {
     assert.ok(appRoot('contacts').endsWith('/src/contacts//'));
 });
 
+test('Puter dashboard links open each app on its own LIF origin', t => {
+    t.after(() => { delete globalThis.location; });
+    for (const [origin, prefix, suffix] of [
+        ['https://puter.pub.site', 'https://puter', '.pub.site'],
+        ['https://my-office.lif.net', 'https://my-office', '.lif.net'],
+        ['https://office.lif', 'https://office', '.lif'],
+        ['http://desk.localhost:3000', 'http://desk', '.localhost:3000'],
+    ]) {
+        for (const id of apps.keys()) {
+            globalThis.location = new URL(origin + '/#apps');
+            const link = appLink(id);
+            assert.equal(link, prefix + '--' + id + suffix + '/');
+            globalThis.location = new URL(link + '?app=notes#files');
+            assert.equal(catalogUrl().href, origin + '/');
+        }
+    }
+    assert.throws(() => appLink('not-an-app'), /Unknown Puter app/);
+});
+
 test('app links keep the local override and GitHub webapp and clear dashboard state', t => {
     t.after(() => { delete globalThis.location; });
-    for (const href of ['http://localhost:3000/?apps=local#files', 'https://lif.net/?webapp=github:lif-zone/puter#apps']) {
+    for (const href of [
+        'http://localhost:3000/?apps=local#files', 'http://127.0.0.1:3000/',
+        'https://lif.net/?webapp=github:lif-zone/puter#apps',
+    ]) {
         globalThis.location = new URL(href);
         const url = new URL(appLink('calendar'));
+        assert.equal(url.origin, location.origin);
         assert.equal(url.hash, '');
         assert.equal(url.searchParams.get('app'), 'calendar');
         url.searchParams.delete('app');
         assert.deepEqual([...url.searchParams], [...location.searchParams]);
     }
+    globalThis.location = new URL('http://my-app.localhost:3000/');
+    const source = new URL('/.lif/local/my-app//lif/apps.js', location);
+    assert.equal(appLink('calendar', source), location.origin + '/?app=calendar');
 });
 
 test('registered glob paths exist in the corresponding app', () => {

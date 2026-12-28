@@ -1,5 +1,5 @@
 import { appFiles, preloadSheetLocales } from './globs.js';
-import { apps, appRoot } from './catalog.js';
+import { apps, appRoot, catalogUrl } from './catalog.js';
 import { localSDK } from './sdk.js';
 
 // Read the upstream HTML for each app. Keep its actual UI, but omit analytics,
@@ -75,10 +75,7 @@ export async function launch(id, storage) {
         message.style.cssText = 'padding:24px;white-space:pre-wrap;overflow-wrap:anywhere';
         message.textContent = (apps.get(id) || 'Puter Apps') + ' · LIF\n' + error.message;
         const back = document.createElement('a');
-        const url = new URL(location.href);
-        url.searchParams.delete('app');
-        url.hash = '';
-        back.href = url.href;
+        back.href = catalogUrl().href;
         back.textContent = 'Back to Apps';
         message.append('\n\n', back);
         document.body.replaceChildren(message);
