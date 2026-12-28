@@ -1,4 +1,4 @@
-import { apps, appRoot, appLink } from './catalog.js';
+import { apps, appRoot, appLink, pageUrl } from './catalog.js';
 
 function showApps() {
     document.title = 'Puter Apps · LIF';
@@ -33,9 +33,8 @@ function showApps() {
     document.body.append(heading, search, grid);
 }
 
-const id = globalThis.$lif?.boot?.pkg?.lif?.args?.app
-    || location.hostname.split('.')[0].split('--')[1]
-    || new URLSearchParams(location.search).get('app');
+const { args = [], searchParams } = pageUrl();
+const id = globalThis.$lif?.boot?.pkg?.lif?.args?.app || args[0] || searchParams.get('app');
 if (!id) showApps();
 else {
     const { launch } = await import('./launch.js');

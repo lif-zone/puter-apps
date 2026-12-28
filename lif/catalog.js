@@ -1,3 +1,5 @@
+const lifUtil = globalThis.$lif && await import('lif-kernel/util');
+
 // Directory names are also stable IDs for bookmarks and local app data.
 export const apps = new Map([
     ['documents', 'Documents'],
@@ -59,15 +61,17 @@ export function appRoot(id) {
     return root + 'src/' + id + '//';
 }
 
+export function pageUrl() {
+    return lifUtil ? lifUtil.lif_url_parse() : new URL(location.href);
+}
+
 function appUrl(id, source) {
-    const url = new URL(location.href);
-    const [label, ...suffix] = url.hostname.split('.');
-    const [name] = label.split('--');
+    const url = pageUrl();
     url.searchParams.delete('app');
     url.hash = '';
     const local = new URL(source).pathname.startsWith('/.lif/local/');
-    if (!local && suffix.length && !url.searchParams.has('webapp') && !/^\d+$/.test(suffix.at(-1))) {
-        url.hostname = [id ? name + '--' + id : name, ...suffix].join('.');
+    if (lifUtil && !local && url.name && !url.searchParams.has('webapp')) {
+        url.args = id ? [id] : [];
     } else if (id) {
         url.searchParams.set('app', id);
     }

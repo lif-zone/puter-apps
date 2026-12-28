@@ -36,7 +36,7 @@ export async function launch(id, storage) {
     try {
         const root = appRoot(id);
         document.title = apps.get(id) + ' · LIF';
-        const loader = globalThis.$lif ? await import('lif-kernel/load_progress') : null;
+        const loader = globalThis.$lif && await import('lif-kernel/load_progress');
         progress = loader?.load_progress_get?.();
         const icon = document.createElement('link');
         icon.rel = 'icon';
@@ -53,16 +53,17 @@ export async function launch(id, storage) {
             if (error.code !== 'item_with_same_name_exists') throw error;
         });
         window.puter = localSDK(id, services);
-        // LIF owns the service worker. Do not start Vite dev tools or install a production PWA.
-        globalThis.$lif.env = { BASE_URL: root + 'public/', MODE: 'lif', DEV: false, PROD: false, SSR: false };
-        const files = appFiles(id);
-        if (files.length) globalThis.$lif.boot.filelist_set(root, files);
+        if (globalThis.$lif) {
+            globalThis.$lif.env = { BASE_URL: root + 'public/', MODE: 'lif', DEV: false, PROD: false, SSR: false };
+            const files = appFiles(id);
+            if (files.length) globalThis.$lif.boot.filelist_set(root, files);
+        }
         const html = await response.text();
         progress?.remove();
         const entry = installPage(html, root);
         progress = loader?.load_progress();
         if (progress) progress.elm.style.top = '64px'; // Below the splash icon.
-        if (id === 'spreadsheet') {
+        if (globalThis.$lif && id === 'spreadsheet') {
             await preloadSheetLocales(root, 'en');
             const { resolveLanguage } = await import(root + 'src/i18n/index.js');
             if (resolveLanguage() === 'zh-Hans') await preloadSheetLocales(root, 'zh-Hans');
