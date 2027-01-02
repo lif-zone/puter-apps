@@ -2,6 +2,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
 
+import { openLif, switchMail } from './ui/lif-mail.js';
 import { renderApp } from './ui/app.js';
 import { openCompose, closeComposers, isDraftSending } from './ui/compose.js';
 import { renderIntro, renderLoading, renderError, renderPermission } from './ui/gate.js';
@@ -124,13 +125,14 @@ async function start() {
   demoSession = null;
   if (!window.puter) {
     renderError(root, 'The Puter SDK could not be loaded. Check your connection and try again.',
-      () => location.reload());
+      () => location.reload(), () => switchMail(true));
     return;
   }
   openClicked = null;
 
   if (!puter.auth.isSignedIn()) {
     renderIntro(root, {
+      onLif: () => switchMail(true),
       // A dismissed sign-in popup rejects. Letting that escape the button's
       // click handler was an unhandled rejection and told the user nothing;
       // coming back to the same screen is the honest answer, and the button
@@ -158,7 +160,6 @@ async function start() {
   }
 
   const mailPath = `/${username}/${MAIL_DIR}`;
-  const objectsPath = `${mailPath}/objects`;
 
   // Being able to stat the folder means read access is already held.
   let readable;
@@ -183,6 +184,11 @@ async function start() {
     return;
   }
 
+  return openMailbox(username, mailPath);
+}
+
+async function openMailbox(username, mailPath, lif) {
+  const objectsPath = `${mailPath}/objects`;
   // One store shared by the shell (which lists drafts) and the dialog (which
   // writes them), so neither reads a stale copy. Scoped per account, so
   // drafts never leak between accounts.
@@ -201,9 +207,10 @@ async function start() {
 
   const app = renderApp(root, {
     fs: puter.fs,
+    receiveMail: lif?.receive,
     mailPath,
     objectsPath,
-    account: { username },
+    account: { username, address: lif?.client.address },
     getProfilePicture: () => puter.auth.getProfilePicture?.(),
     drafts,
     settings,
@@ -221,6 +228,7 @@ async function start() {
     // carries the signature, read fresh on every open.
     onCompose: (prefill, hooks) => openCompose({
       ...hooks,
+      lif,
       username,
       mailPath,
       prefill,
@@ -234,15 +242,17 @@ async function start() {
     // tries first and only asks when the write is refused -- the permission
     // dialog prompts every time it is called, so asking on launch would mean
     // a dialog on every launch.
-    requestWrite: () => requestPermission(`fs:${mailPath}:write`),
+    requestWrite: lif ? null : () => requestPermission(`fs:${mailPath}:write`),
     // An attachment can be saved into the user's own files as well as
     // downloaded to the device. The OS's save dialog writes the bytes itself.
     saveToPuter: puter.ui?.showSaveFilePicker
       ? (blob, name) => puter.ui.showSaveFilePicker(blob, name)
       : null,
-    onSignOut: canSignOut() ? signOut : null,
-    onSessionChanged: sessionChanged,
+    onLif: lif ? null : () => switchMail(true),
+    onSignOut: lif ? lif.signOut : canSignOut() ? signOut : null,
+    onSessionChanged: lif ? null : sessionChanged,
   });
+  if (lif) return;
 
   demoSession = { fs: puter.fs, mailPath, app };
   openClicked = (click) => app.openMessage(clickedMessage(click));
@@ -258,10 +268,14 @@ async function start() {
   }
 }
 
-waitForPuter().then(() => {
+async function boot() {
+  if (new URLSearchParams(location.search).get('mail') === 'lif') return openLif(root, openMailbox);
+  await waitForPuter();
   window.puter?.notifications?.on?.('click', onNotificationClick);
   return start();
-}).catch((e) => {
+}
+
+boot().catch((e) => {
   renderError(root, `Something went wrong: ${e?.message ?? e}`, () => location.reload());
   toast('Startup failed.', { iconName: 'alert' });
 });

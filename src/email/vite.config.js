@@ -4,7 +4,10 @@ import puterLocalhost from '../../dev/puter-localhost.mjs';
 export default defineConfig({
   plugins: [puterLocalhost('email')],
   base: './',
+  resolve: { alias: { events: 'lif-kernel/events' } },
   build: {
+    // LIF etask uses function names to find its next step.
+    rolldownOptions: { output: { keepNames: true } },
     target: 'es2022',
     cssTarget: 'safari15',
   },

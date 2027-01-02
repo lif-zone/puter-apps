@@ -20,8 +20,29 @@
     "type": "git",
     "url": "git+https://github.com/HeyPuter/email.git"
   },
+  "lif": {
+    "dependencies": {
+      "lif-kernel": "github:lif-zone/lif-kernel#main"
+    }
+  },
   "dependencies": {
     "lucide": "^1.28.0"
+  },
+  "peerDependencies": {
+    "lif-kernel": "*",
+    "lif-wallet": "*",
+    "puter.com": "*"
+  },
+  "peerDependenciesMeta": {
+    "lif-kernel": {
+      "optional": true
+    },
+    "lif-wallet": {
+      "optional": true
+    },
+    "puter.com": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

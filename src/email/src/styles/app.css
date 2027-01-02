@@ -2345,3 +2345,13 @@ puter-user-menu::part(apps-panel) {
   background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: var(--radius-s);
 }
 .snooze-preset { flex-wrap: wrap; }
+
+.lif-login { gap: 14px; max-width: min(400px, 92vw); }
+.lif-login label { display: grid; gap: 6px; width: 100%; text-align: start; }
+.lif-login input {
+  width: 100%; padding: 10px; color: inherit; font: inherit;
+  background: transparent; border: 1px solid currentColor; border-radius: 8px;
+}
+.lif-login details { width: 100%; text-align: start; }
+.lif-login summary { cursor: pointer; }
+.lif-login [role="alert"]:empty { display: none; }

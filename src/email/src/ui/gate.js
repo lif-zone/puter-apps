@@ -17,7 +17,7 @@ const brandMark = () => el('img.brand-logo', {
   src: './app-icon.png', width: 64, height: 64, alt: '',
 });
 
-export function renderIntro(root, { onSignIn }) {
+export function renderIntro(root, { onSignIn, onLif }) {
   const signInBtn = el('button.btn.btn-primary.btn-block', {
     type: 'button',
     onclick: async () => {
@@ -40,6 +40,7 @@ export function renderIntro(root, { onSignIn }) {
       feature('mailOpen', 'Text-first reading', 'Messages render as plain text, so tracking pixels and scripts never load.'),
     ),
     signInBtn,
+    onLif && el('button.btn.btn-block', { type: 'button', onclick: onLif }, 'LIF Mail'),
   );
 }
 
@@ -69,7 +70,7 @@ export function renderLoading(root, label = 'Loading your inbox') {
   );
 }
 
-export function renderError(root, message, onRetry) {
+export function renderError(root, message, onRetry, onLif) {
   screen(root,
     el('div.brand-mark.danger', { html: icon('alert', 30, 1.6) }),
     el('h1.gate-title', {}, 'Something went wrong'),
@@ -77,6 +78,7 @@ export function renderError(root, message, onRetry) {
     // live region on the page, and the failure arrived in silence.
     el('p.gate-tagline', { role: 'alert' }, message),
     onRetry && el('button.btn.btn-primary', { type: 'button', onclick: onRetry }, 'Try again'),
+    onLif && el('button.btn', { type: 'button', onclick: onLif }, 'LIF Mail'),
   );
 }
 

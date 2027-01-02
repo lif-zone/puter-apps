@@ -200,7 +200,7 @@ const requestMailWrite = (mailPath) => {
  * and what every earlier caller gets -- sends at once.
  */
 export function openCompose({
-  username, mailPath, prefill: given, onFiled, drafts, draft, onDraftsChanged, contacts,
+  lif, username, mailPath, prefill: given, onFiled, drafts, draft, onDraftsChanged, contacts,
   signature = '', undoSend = 0,
 }) {
   const pendingKey = (id) => JSON.stringify([username, mailPath, id]);
@@ -216,14 +216,14 @@ export function openCompose({
   // Everything a second dialog over the same message needs, which is what
   // Undo on a held send opens.
   const reopenWith = {
-    username, mailPath, onFiled, drafts, onDraftsChanged, contacts, signature, undoSend,
+    lif, username, mailPath, onFiled, drafts, onDraftsChanged, contacts, signature, undoSend,
   };
   // Opening a draft has nothing to prefill, and says so by passing null --
   // which a default parameter does not cover, so it is normalised here rather
   // than left to throw on the first property read.
   const prefill = given ?? {};
-  const sendingDomain = PUTER_DOMAINS[0];
-  const fromAddress = `${username}@${sendingDomain}`;
+  const sendingDomain = lif?.client.domain || PUTER_DOMAINS[0];
+  const fromAddress = lif?.client.address || `${username}@${sendingDomain}`;
   // A resumed draft wins over a prefill: Reply always starts a new draft,
   // and the Compose pill continues the newest one.
   const start = {
@@ -1502,7 +1502,9 @@ export function openCompose({
    */
   const send = async (message, outgoing, sentAt) => {
     try {
-      let result = await deliver(message);
+      let result = lif
+        ? { ok: true, ...await lif.client.send(message, [...outgoing.to, ...outgoing.cc]) }
+        : await deliver(message);
 
       if (needsMailAccess(result)) {
         setStatus(`Asking for write access to ${mailPath}…`);
@@ -1522,11 +1524,13 @@ export function openCompose({
         return false;
       }
 
-      const count = outgoing.to.length + outgoing.cc.length;
+      const count = result.accepted?.length ?? outgoing.to.length + outgoing.cc.length;
       sent = true;
       forget();
       modal.close(true); // idempotent: a held send closed it already
       toast(`Sent to ${count} recipient${count === 1 ? '' : 's'}.`, { iconName: 'send' });
+
+      if (result.rejected?.length) toast('Delivery failed for: ' + result.rejected.join(', '), { iconName: 'alert' });
 
       // The copy is filed after the dialog has gone: the send is already
       // done, and nothing here can undo it.
@@ -1542,7 +1546,7 @@ export function openCompose({
       }
       return true;
     } catch (e) {
-      reportFailure(`Could not reach the server: ${e?.message ?? e}`);
+      reportFailure(e?.code === 'delivery_failed' ? e.message : `Could not reach the server: ${e?.message ?? e}`);
       return false;
     } finally {
       pendingDrafts.delete(pendingKey(draftId));

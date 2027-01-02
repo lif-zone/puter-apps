@@ -36,6 +36,7 @@ export function localSDK(id, { fs, kv }) {
 
     return {
         env: 'web',
+        forAccount: name => localSDK(id + '/account-' + encodeURIComponent(name), { fs, kv }),
         auth: {
             isSignedIn: () => true,
             getUser: async () => user,

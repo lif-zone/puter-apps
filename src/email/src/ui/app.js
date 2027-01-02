@@ -395,7 +395,7 @@ export function renderApp(root, ctx) {
 
   // The reader's own addresses on the sending domains, which is what makes a
   // conversation read "Ana, me, Leo" rather than repeating an address they own.
-  const ownAddresses = new Set((ctx.account?.username
+  const ownAddresses = new Set((ctx.account?.address ? [ctx.account.address] : ctx.account?.username
     ? PUTER_DOMAINS.map((domain) => `${ctx.account.username}@${domain}`)
     : []).map((address) => address.toLowerCase()));
 
@@ -667,13 +667,13 @@ export function renderApp(root, ctx) {
   // The account, at the end of the bar: puter.js's <puter-user-menu> where the
   // SDK has it (usermenu.js), with the Apps launcher beside the picture, and
   // otherwise the app's own button. The element's Sign out is the app's.
-  const accountMenu = userMenu({
+  const accountMenu = ctx.account?.address ? null : userMenu({
     onSignOut: ctx.onSignOut, onSessionChanged: ctx.onSessionChanged,
   });
   const accountButton = () => {
     const accountAvatar = el('span.avatar.avatar-sm', {
       'aria-hidden': 'true', style: { '--hue': hueFor(scope) },
-    }, initialFor(ctx.account.username));
+    }, initialFor(ctx.account.address || ctx.account.username));
     const accountBtn = el('button.icon-btn.avatar-btn', {
       type: 'button', 'aria-label': 'Account', title: 'Account',
     }, accountAvatar);
@@ -690,7 +690,7 @@ export function renderApp(root, ctx) {
       }).catch(() => {});
     }
     attachMenu(accountBtn, () => [
-      { header: ctx.account.username },
+      { header: ctx.account.address || ctx.account.username },
       ctx.onSignOut && { separator: true },
       ctx.onSignOut && { label: 'Sign out', icon: 'logout', danger: true, onSelect: ctx.onSignOut },
     ]);
@@ -709,6 +709,7 @@ export function renderApp(root, ctx) {
     ),
     el('div.topbar-actions', {},
       el('div.menu-anchor', {}, themeBtn),
+      ctx.onLif && el('button.btn', { type: 'button', onclick: ctx.onLif }, 'LIF Mail'),
       accountMenu ?? accountButton(),
     ),
   );
@@ -5363,6 +5364,7 @@ export function renderApp(root, ctx) {
       do {
         syncAgain = false;
         const unread = boxes.inbox.unread;
+        if (ctx.receiveMail) await receiveMail();
         const added = await boxes.inbox.sync();
         if (added.length && frame.isConnected) await receive(added);
         // Read for the first time, quietly: its count is news to the folders.
@@ -5697,6 +5699,7 @@ export function renderApp(root, ctx) {
     // Captured with the mailbox: the folder can change while the listing is
     // read, and the toast is about the folder that was refreshed.
     const label = view().label;
+    const received = !ctx.receiveMail || await receiveMail();
     const ok = await loadFolder();
     for (const btn of [refreshBtn, listRefreshBtn]) {
       btn.disabled = false;
@@ -5707,6 +5710,7 @@ export function renderApp(root, ctx) {
     // the rows on screen would be the ones from before. A mailbox whose
     // objects folder has not been created yet -- a new account -- is not a
     // failure, and lists as empty.
+    if (!received) return;
     toast(
       ok ? `${label} refreshed.`
         : box.messages.length ? 'Could not refresh. Showing the last messages loaded.'
@@ -5737,7 +5741,21 @@ export function renderApp(root, ctx) {
   };
   const snoozeTimer = ctx.sample ? null : setInterval(checkSnoozes, 30_000);
   const initialSnoozes = checkSnoozes();
-  Promise.resolve(setFolder('inbox')).then(() => { if (frame.isConnected) startWatching(); });
+  async function receiveMail() {
+    try {
+      await ctx.receiveMail();
+      return true;
+    } catch (e) {
+      toast(`Could not collect new mail: ${e.message}`, { iconName: 'alert' });
+      return false;
+    }
+  }
+
+  Promise.resolve(setFolder('inbox')).then(() => {
+    if (!frame.isConnected) return;
+    startWatching();
+    if (ctx.receiveMail) syncInbox();
+  });
   pullFlags(true);
   // Notifications are on unless turned off. Where this browser already allows
   // them, pushes are turned on without asking; where it hasn't decided, it is

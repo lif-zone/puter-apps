@@ -23,10 +23,14 @@
       } catch {}
     })();
   </script>
-  <!-- defer keeps the SDK ahead of the module script below (same in-order
-       queue) without parser-blocking the first paint. A script that could not
-       load says so, so start-up can report it at once. -->
-  <script src="https://js.puter.com/v2/" defer onerror="window.puterSdkFailed = true"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('mail') !== 'lif') {
+      const sdk = document.createElement('script');
+      sdk.src = 'https://js.puter.com/v2/';
+      sdk.onerror = () => { window.puterSdkFailed = true; };
+      document.head.append(sdk);
+    }
+  </script>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
