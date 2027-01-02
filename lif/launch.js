@@ -2,6 +2,17 @@ import { appFiles, preloadSheetLocales } from './globs.js';
 import { apps, appRoot, catalogUrl } from './catalog.js';
 import { localSDK } from './sdk.js';
 
+// Vite serves each app's public icons at the origin root. The app also
+// creates images after installPage(), including in notifications.
+export function iconExports(root) {
+    const dir = new URL(root).pathname.slice(1); // .lif/.../src/APP//
+    const exports = { './icon.png': dir + 'icon.png' };
+    for (const path of ['app-icon.png', 'icon-*.png', 'icon.svg', 'icons/*', 'app-icons/*', 'favicon*', 'apple-touch-icon.png']) {
+        exports['./' + path] = dir + 'public/' + path;
+    }
+    return exports;
+}
+
 // Read the upstream HTML for each app. Keep its actual UI, but omit analytics,
 // the cloud SDK, service-worker manifests and Vite's development scripts.
 export function installPage(html, root) {
@@ -55,6 +66,7 @@ export async function launch(id, storage) {
         window.puter = localSDK(id, services);
         if (globalThis.$lif) {
             globalThis.$lif.env = { BASE_URL: root + 'public/', MODE: 'lif', DEV: false, PROD: false, SSR: false };
+            await globalThis.$lif.boot.web_exports_set?.(iconExports(root));
             const files = appFiles(id);
             if (files.length) globalThis.$lif.boot.filelist_set(root, files);
         }

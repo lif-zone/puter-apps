@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { apps, appLink, appRoot } from './catalog.js';
+import { iconExports } from './launch.js';
 import { appFiles, preloadSheetLocales } from './globs.js';
 import { localSDK } from './sdk.js';
 
@@ -21,6 +22,28 @@ test('every launchable checkout has a tile, icon and module entry', () => {
     assert.deepEqual([...apps.keys()].sort(), ready.sort());
     assert.throws(() => appRoot('../unknown'));
     assert.ok(appRoot('contacts').endsWith('/src/contacts//'));
+});
+
+test('each app serves its own public icons, including runtime images', async t => {
+    const lpm = new URL('../../lif-kernel/lpm.js', import.meta.url);
+    if (!existsSync(lpm)) return t.skip('Requires a sibling lif-kernel checkout');
+    const { pkg_web_exports_lookup, T_npm_to_lfile } = await import(lpm);
+    for (const id of apps.keys()) {
+        const dir = new URL(id + '/public/', source);
+        const root = 'git/github.com/lif-zone/puter-apps/src/' + id + '//';
+        const pkg = { web_exports: iconExports('https://mail.pub.site/.lif/' + root) };
+        const files = readdirSync(dir, { recursive: true }).map(path => path.replaceAll('\\', '/')).filter(file =>
+            file !== 'icon.png' && /^(icon|app-icon|favicon|apple-touch-icon).*\.(png|svg|ico)$/.test(file));
+        assert.equal(T_npm_to_lfile(pkg.web_exports['./icon.png']), root + 'icon.png');
+        assert.ok(files.includes('icon-192.png') || files.includes('icons/icon-192.png'), id);
+        if (id === 'email') assert.ok(files.includes('app-icon.png'));
+        for (const file of files) {
+            const target = pkg_web_exports_lookup(pkg, './' + file);
+            assert.ok(target, id + '/' + file);
+            assert.equal(T_npm_to_lfile(target), root + 'public/' + file);
+        }
+        assert.equal(pkg_web_exports_lookup(pkg, './config.json'), undefined);
+    }
 });
 
 test('Puter dashboard links open each app on its own LIF origin', async t => {
