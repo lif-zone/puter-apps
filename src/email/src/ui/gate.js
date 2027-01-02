@@ -17,30 +17,43 @@ const brandMark = () => el('img.brand-logo', {
   src: './app-icon.png', width: 64, height: 64, alt: '',
 });
 
-export function renderIntro(root, { onSignIn, onLif }) {
-  const signInBtn = el('button.btn.btn-primary.btn-block', {
-    type: 'button',
-    onclick: async () => {
+export function renderIntro(root, { onSignIn, onLif, email }) {
+  const field = email !== undefined && el('input.gate-email', {
+    type: 'email', autocomplete: 'email', required: true, value: email,
+    placeholder: 'Email address', 'aria-label': 'Email address',
+  });
+  const note = el('p.gate-note', { role: 'alert', hidden: true });
+  const signInBtn = el('button.btn.btn-primary.btn-block', { type: 'submit' }, 'Sign in');
+  const form = el('form.gate-sign-in', {
+    onsubmit: async (event) => {
+      event.preventDefault();
       signInBtn.disabled = true;
+      note.hidden = true;
       try {
-        await onSignIn();
+        await onSignIn(field ? field.value.trim() : undefined);
+      } catch (e) {
+        note.textContent = e.message;
+        note.hidden = false;
       } finally {
         if (signInBtn.isConnected) signInBtn.disabled = false;
       }
     },
-  }, 'Sign in');
+  }, field, signInBtn, note);
 
   screen(root,
     brandMark(),
     el('h1.gate-title', {}, 'Puter Mail'),
-    el('p.gate-tagline', {}, 'A fast, private email client for your Puter account.'),
+    el('p.gate-tagline', {}, field ? 'Sign in with your email address and LIF Wallet.'
+      : 'A fast, private email client for your Puter account.'),
     el('ul.gate-features', {},
-      feature('shield', 'Private by design', `Your mail lives as files in the ${MAIL_DIR} folder of your account. Nothing is copied anywhere else.`),
-      feature('send', 'Send and receive', 'Compose mail from your @puter.email address, to any address on Puter or off.'),
+      field ? feature('shield', 'Saved in this browser', 'Mail is removed from the server after download. Clearing site data erases your copy.')
+        : feature('shield', 'Private by design', `Your mail lives as files in the ${MAIL_DIR} folder of your account. Nothing is copied anywhere else.`),
+      feature('send', 'Send and receive', field ? 'Use any address on a domain you own.'
+        : 'Compose mail from your @puter.email address, to any address on Puter or off.'),
       feature('mailOpen', 'Text-first reading', 'Messages render as plain text, so tracking pixels and scripts never load.'),
     ),
-    signInBtn,
-    onLif && el('button.btn.btn-block', { type: 'button', onclick: onLif }, 'LIF Mail'),
+    form,
+    onLif && el('button.btn.btn-block', { type: 'button', onclick: onLif }, 'Sign in with LIF Wallet'),
   );
 }
 
@@ -78,7 +91,7 @@ export function renderError(root, message, onRetry, onLif) {
     // live region on the page, and the failure arrived in silence.
     el('p.gate-tagline', { role: 'alert' }, message),
     onRetry && el('button.btn.btn-primary', { type: 'button', onclick: onRetry }, 'Try again'),
-    onLif && el('button.btn', { type: 'button', onclick: onLif }, 'LIF Mail'),
+    onLif && el('button.btn', { type: 'button', onclick: onLif }, 'Sign in with LIF Wallet'),
   );
 }
 

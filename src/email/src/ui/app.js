@@ -709,7 +709,6 @@ export function renderApp(root, ctx) {
     ),
     el('div.topbar-actions', {},
       el('div.menu-anchor', {}, themeBtn),
-      ctx.onLif && el('button.btn', { type: 'button', onclick: ctx.onLif }, 'LIF Mail'),
       accountMenu ?? accountButton(),
     ),
   );

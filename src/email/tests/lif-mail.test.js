@@ -24,7 +24,7 @@ async function mailbox(client) {
 function service() {
   const item = { id: 'server-id-1', received: +date, size: bytes.length, read: 0 };
   return {
-    owner: crypto.randomUUID(), server: 'server-a', domain, item,
+    owner: crypto.randomUUID(), domain, item,
     list: vi.fn(async () => ({ items: [item] })),
     read: vi.fn(async () => { item.read = 1; return { raw: bytes }; }),
     delete: vi.fn(async () => true),
@@ -91,7 +91,7 @@ it('keeps an archived message in place on redelivery and isolates different owne
   await (await mailbox(client)).receive();
   expect(await folder(fs).open()).toHaveLength(0);
   expect(await folder(fs, 'archive').open()).toHaveLength(1);
-  client.server = 'server-b';
+  client.item.id = 'server-id-2';
   await receive();
   expect(await folder(fs).open()).toHaveLength(1);
   const { fs: other } = await mailbox(service());

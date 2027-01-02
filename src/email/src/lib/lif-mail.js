@@ -27,7 +27,7 @@ export function mailReceiver(client, fs, mailPath) {
           const subject = decodeWords(parseHeaders(head).get('subject') || '');
           const date = new Date(received);
           // Stable UUIDv7 randomness across retries and concurrent tabs.
-          const key = new TextEncoder().encode(JSON.stringify([client.server, id]));
+          const key = new TextEncoder().encode(id);
           const hash = await crypto.subtle.digest('SHA-256', key);
           const name = mailFilename(subject.slice(0, 80), date, new Uint8Array(hash, 0, 10));
           const file = dayFolder(date) + '/' + name;

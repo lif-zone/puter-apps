@@ -125,14 +125,14 @@ async function start() {
   demoSession = null;
   if (!window.puter) {
     renderError(root, 'The Puter SDK could not be loaded. Check your connection and try again.',
-      () => location.reload(), () => switchMail(true));
+      () => location.reload(), switchMail);
     return;
   }
   openClicked = null;
 
   if (!puter.auth.isSignedIn()) {
     renderIntro(root, {
-      onLif: () => switchMail(true),
+      onLif: switchMail,
       // A dismissed sign-in popup rejects. Letting that escape the button's
       // click handler was an unhandled rejection and told the user nothing;
       // coming back to the same screen is the honest answer, and the button
@@ -248,7 +248,6 @@ async function openMailbox(username, mailPath, lif) {
     saveToPuter: puter.ui?.showSaveFilePicker
       ? (blob, name) => puter.ui.showSaveFilePicker(blob, name)
       : null,
-    onLif: lif ? null : () => switchMail(true),
     onSignOut: lif ? lif.signOut : canSignOut() ? signOut : null,
     onSessionChanged: lif ? null : sessionChanged,
   });
@@ -269,7 +268,9 @@ async function openMailbox(username, mailPath, lif) {
 }
 
 async function boot() {
-  if (new URLSearchParams(location.search).get('mail') === 'lif') return openLif(root, openMailbox);
+  if (window.puter?.forAccount || new URLSearchParams(location.search).get('mail') === 'lif') {
+    return openLif(root, openMailbox);
+  }
   await waitForPuter();
   window.puter?.notifications?.on?.('click', onNotificationClick);
   return start();
